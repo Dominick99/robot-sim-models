@@ -2,3 +2,6 @@
 !Dockerfile
 !examples/
 !examples/drop.xml
+!models/
+!models/fixed-wing/
+!models/fixed-wing/airframe.xml
