@@ -1,0 +1,99 @@
+<mujoco model="fixed_wing pneumatic launch scene">
+  <include file="fixed_wing.xml"/>
+
+  <statistic center="0 0 0.65" extent="3.4"/>
+
+  <visual>
+    <headlight diffuse="0.62 0.62 0.62" ambient="0.30 0.30 0.30" specular="0.12 0.12 0.12"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="135" elevation="-18"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.38 0.54 0.74" rgb2="0.07 0.10 0.16"
+             width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+             rgb1="0.22 0.28 0.32" rgb2="0.16 0.21 0.25" markrgb="0.72 0.76 0.80"
+             width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true"
+              texrepeat="5 5" reflectance="0.12"/>
+
+    <material name="launcher_rail_mat" rgba="0.18 0.19 0.21 1" specular="0.35" shininess="0.35"/>
+    <material name="launcher_carbon_mat" rgba="0.05 0.053 0.058 1" specular="0.25" shininess="0.28"/>
+    <material name="launcher_pad_mat" rgba="0.10 0.105 0.115 1" specular="0.08" shininess="0.08"/>
+
+    <mesh name="launcher_rail" file="launcher_rail.obj"/>
+    <mesh name="launcher_bipod" file="launcher_bipod.obj"/>
+    <mesh name="launcher_shuttle" file="launcher_shuttle.obj"/>
+    <mesh name="launcher_pads" file="launcher_pads.obj"/>
+  </asset>
+
+  <worldbody>
+    <light pos="3 -4 7" dir="-0.3 0.4 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <!-- Fixed pneumatic catapult launcher (16 deg launch elevation) -->
+    <body name="launcher_base" pos="0 0 0">
+      <camera name="launch_side" pos="0.3 -3.6 1.25" xyaxes="1 0 0 0 0.22 0.97"/>
+      <camera name="launch_rear" pos="-3.2 -1.2 1.35" xyaxes="0.35 -0.94 0 0.25 0.09 0.96"/>
+
+      <!-- Carbon A-frame bipod (world coords) -->
+      <geom name="launcher_bipod_vis" type="mesh" mesh="launcher_bipod"
+            material="launcher_carbon_mat" group="2" contype="0" conaffinity="0"/>
+
+      <!-- Tilted rail frame: +X points straight up the 16 deg launch ramp -->
+      <body name="rail_frame" pos="0 0 0.45" euler="0 -16 0">
+        <geom name="launcher_rail_vis" type="mesh" mesh="launcher_rail"
+              material="launcher_rail_mat" group="2" contype="0" conaffinity="0"/>
+
+        <!-- Sliding pneumatic launch shuttle (1.92 m stroke up the rail) -->
+        <body name="launcher_shuttle" pos="-0.75 0 0">
+          <inertial pos="0 0 0.04" mass="0.8" diaginertia="0.04 0.02 0.05"/>
+          <joint name="shuttle_slide" type="slide" axis="1 0 0"
+                 limited="true" range="0 1.92" damping="1.2"
+                 solreflimit="0.008 1" solimplimit="0.95 0.99 0.001"/>
+
+          <!-- Visual meshes -->
+          <geom name="launcher_shuttle_vis" type="mesh" mesh="launcher_shuttle"
+                material="launcher_carbon_mat" group="2" contype="0" conaffinity="0"/>
+          <geom name="launcher_pads_vis" type="mesh" mesh="launcher_pads"
+                material="launcher_pad_mat" group="2" contype="0" conaffinity="0"/>
+
+          <!-- Low-friction collision cradle + CG-aligned rear pusher + wing pads (group 3) -->
+          <geom name="shuttle_deck_col" type="box" pos="0.02 0 0.054" size="0.22 0.048 0.008"
+                group="3" friction="0.02 0.001 0.0001" rgba="0.8 0.5 0.2 0.35"/>
+          <geom name="shuttle_cheek_L" type="box" pos="0.02 0.058 0.072" euler="-24 0 0"
+                size="0.18 0.006 0.016" group="3" friction="0.02 0.001 0.0001" rgba="0.8 0.5 0.2 0.35"/>
+          <geom name="shuttle_cheek_R" type="box" pos="0.02 -0.058 0.072" euler="24 0 0"
+                size="0.18 0.006 0.016" group="3" friction="0.02 0.001 0.0001" rgba="0.8 0.5 0.2 0.35"/>
+          <geom name="shuttle_pusher_col" type="box" pos="-0.130 0 0.123" size="0.014 0.030 0.018"
+                group="3" contype="2" conaffinity="2" friction="0.02 0.001 0.0001" rgba="0.9 0.3 0.2 0.45"/>
+          <geom name="shuttle_wingpad_L" type="box" pos="0.02 0.39 0.148" size="0.048 0.022 0.007"
+                group="3" friction="0.02 0.001 0.0001" rgba="0.8 0.5 0.2 0.35"/>
+          <geom name="shuttle_wingpad_R" type="box" pos="0.02 -0.39 0.148" size="0.048 0.022 0.007"
+                group="3" friction="0.02 0.001 0.0001" rgba="0.8 0.5 0.2 0.35"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- Pneumatic catapult cylinder force pushing the shuttle up the launch rail (N) -->
+    <motor name="catapult" joint="shuttle_slide" gear="1" ctrlrange="0 450"/>
+  </actuator>
+
+  <keyframe>
+    <!-- qpos order: [airframe freejoint (7): x y z qw qx qy qz, shuttle_slide (1)] -->
+    <!-- ctrl order: [thrust, roll, pitch, yaw, catapult] -->
+    <!-- Drone resting cocked on the 16 deg launch rail -->
+    <key name="ready_on_rail"
+         qpos="-0.7535 0 0.3567 0.990268 0 -0.139173 0 0"
+         qvel="0 0 0 0 0 0 0"
+         ctrl="0 0 0 0 0"/>
+    <!-- Same cocked pose, pre-armed with 320 N pneumatic catapult + 10 N prop thrust -->
+    <key name="fire_catapult"
+         qpos="-0.7535 0 0.3567 0.990268 0 -0.139173 0 0"
+         qvel="0 0 0 0 0 0 0"
+         ctrl="10.0 0 0 0 320"/>
+  </keyframe>
+</mujoco>

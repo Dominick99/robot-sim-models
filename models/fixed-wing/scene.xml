@@ -1,0 +1,31 @@
+<mujoco model="fixed_wing scene">
+  <include file="fixed_wing.xml"/>
+
+  <statistic center="0 0 0.25" extent="2.2"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="130" elevation="-22"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.35 0.52 0.72" rgb2="0.06 0.09 0.14"
+             width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+             rgb1="0.22 0.28 0.34" rgb2="0.16 0.21 0.26" markrgb="0.75 0.78 0.82"
+             width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true"
+              texrepeat="5 5" reflectance="0.15"/>
+  </asset>
+
+  <worldbody>
+    <light pos="2 -3 6" dir="-0.3 0.4 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+  </worldbody>
+
+  <keyframe>
+    <!-- Level cruise launch: z=10 m, forward airspeed vx=16 m/s -->
+    <key name="cruise" qpos="0 0 10 1 0 0 0" qvel="16 0 0 0 0 0" ctrl="8.5 0 0 0"/>
+  </keyframe>
+</mujoco>

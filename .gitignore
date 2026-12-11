@@ -1,0 +1,7 @@
+# Blender automatic backups
+*.blend1
+*.blend[0-9]*
+
+# Python
+__pycache__/
+*.pyc

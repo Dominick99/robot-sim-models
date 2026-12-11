@@ -1,0 +1,98 @@
+<mujoco model="fixed_wing">
+  <compiler angle="degree" autolimits="true" assetdir="assets"/>
+
+  <!-- Air density (1.225 kg/m^3) & dynamic viscosity drive MuJoCo's ellipsoid aerodynamic model -->
+  <option timestep="0.005" density="1.225" viscosity="1.8e-5" integrator="RK4"/>
+
+  <default>
+    <default class="fixed_wing">
+      <geom mass="0"/>
+      <default class="visual">
+        <geom group="2" type="mesh" contype="0" conaffinity="0"/>
+      </default>
+      <default class="collision">
+        <geom group="3" contype="1" conaffinity="1" rgba="0.2 0.6 0.8 0.35"/>
+      </default>
+      <default class="aero">
+        <geom group="3" contype="0" conaffinity="0" fluidshape="ellipsoid"
+              fluidcoef="0.22 0.015 0.8 2.8 0.2" rgba="0.2 0.8 0.4 0.3"/>
+      </default>
+      <site group="5"/>
+    </default>
+  </default>
+
+  <asset>
+    <material name="matte_black" rgba="0.042 0.045 0.050 1" specular="0.18" shininess="0.18"/>
+    <material name="dark_grey" rgba="0.145 0.155 0.170 1" specular="0.30" shininess="0.32"/>
+    <material name="gunmetal" rgba="0.22 0.235 0.26 1" specular="0.55" shininess="0.60"/>
+
+    <mesh name="fuselage" file="fuselage.obj"/>
+    <mesh name="nose_cap" file="nose_cap.obj"/>
+    <mesh name="main_wing" file="main_wing.obj"/>
+    <mesh name="horizontal_tail" file="horizontal_tail.obj"/>
+    <mesh name="vertical_tail" file="vertical_tail.obj"/>
+    <mesh name="control_accents" file="control_accents.obj"/>
+    <mesh name="motor_hub" file="motor_hub.obj"/>
+    <mesh name="propeller" file="propeller.obj"/>
+  </asset>
+
+  <worldbody>
+    <!-- +X: nose (forward), +Y: left wing, +Z: up -->
+    <body name="airframe" pos="0 0 0.20" childclass="fixed_wing">
+      <freejoint name="root"/>
+      <inertial pos="0.04 0 0.005" mass="2.2" diaginertia="0.18 0.14 0.30"/>
+
+      <camera name="track" pos="-2.4 0 0.85" xyaxes="0 -1 0 0.3 0 0.95" mode="trackcom"/>
+      <camera name="chase" pos="-1.8 -1.2 0.55" xyaxes="0.55 -0.83 0 0.22 0.15 0.96" mode="trackcom"/>
+
+      <!-- Visual meshes (group 2, non-colliding) -->
+      <geom name="fuselage_vis" class="visual" mesh="fuselage" material="matte_black"/>
+      <geom name="nose_cap_vis" class="visual" mesh="nose_cap" material="dark_grey"/>
+      <geom name="main_wing_vis" class="visual" mesh="main_wing" material="matte_black"/>
+      <geom name="horizontal_tail_vis" class="visual" mesh="horizontal_tail" material="matte_black"/>
+      <geom name="vertical_tail_vis" class="visual" mesh="vertical_tail" material="matte_black"/>
+      <geom name="control_accents_vis" class="visual" mesh="control_accents" material="dark_grey"/>
+      <geom name="motor_hub_vis" class="visual" mesh="motor_hub" material="gunmetal"/>
+      <geom name="propeller_vis" class="visual" mesh="propeller" material="dark_grey"/>
+
+      <!-- Collision & aerodynamic primitives (group 3, hidden by default) -->
+      <geom name="fuselage_col" class="collision" type="ellipsoid"
+            pos="-0.02 0 0.005" size="0.64 0.072 0.058"
+            fluidshape="ellipsoid" fluidcoef="0.08 0.015 0.3 0.1 0.1"/>
+      <!-- CG-aligned rear launch lug (contype/conaffinity=2 so it only engages the shuttle pusher) -->
+      <geom name="launch_lug_col" class="collision" type="box" contype="2" conaffinity="2"
+            pos="-0.085 0 0.005" size="0.025 0.024 0.015"/>
+      <geom name="wing_rest_L" class="collision" type="box"
+            pos="0.02 0.39 0.038" size="0.045 0.020 0.006"/>
+      <geom name="wing_rest_R" class="collision" type="box"
+            pos="0.02 -0.39 0.038" size="0.045 0.020 0.006"/>
+      <geom name="main_wing_aero" class="aero" type="ellipsoid"
+            pos="0.005 0 0.042" euler="0 -3.0 0" size="0.115 0.80 0.012"/>
+      <geom name="htail_aero" class="aero" type="ellipsoid"
+            pos="-0.53 0 -0.008" euler="0 0.5 0" size="0.070 0.23 0.006"/>
+      <geom name="vtail_aero" class="aero" type="ellipsoid"
+            pos="-0.53 0 0.105" size="0.075 0.006 0.092"/>
+
+      <!-- Reference sites -->
+      <site name="imu" pos="0.04 0 0.005"/>
+      <site name="cg" pos="0.04 0 0.005"/>
+      <site name="thrust" pos="-0.67 0 0"/>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- Rear pusher thrust (+X) and aerodynamic control moments (roll, pitch, yaw) -->
+    <motor class="fixed_wing" name="thrust" site="thrust" gear="1 0 0 0 0 0" ctrlrange="0 25"/>
+    <motor class="fixed_wing" name="roll" site="cg" gear="0 0 0 1 0 0" ctrlrange="-3 3"/>
+    <motor class="fixed_wing" name="pitch" site="cg" gear="0 0 0 0 1 0" ctrlrange="-3 3"/>
+    <motor class="fixed_wing" name="yaw" site="cg" gear="0 0 0 0 0 1" ctrlrange="-2 2"/>
+  </actuator>
+
+  <sensor>
+    <gyro name="body_gyro" site="imu"/>
+    <accelerometer name="body_linacc" site="imu"/>
+    <framequat name="body_quat" objtype="site" objname="imu"/>
+    <framepos name="body_pos" objtype="site" objname="imu"/>
+    <framelinvel name="body_linvel" objtype="site" objname="imu"/>
+  </sensor>
+</mujoco>
