@@ -3,5 +3,12 @@
 !examples/
 !examples/drop.xml
 !models/
-!models/fixed-wing/
-!models/fixed-wing/airframe.xml
+!models/levi-a1/
+!models/levi-a1/*.xml
+!models/levi-a1/assets/
+!models/levi-a1/assets/*.obj
+!models/levi-a1/jsbsim/
+!models/levi-a1/jsbsim/fly.py
+!models/levi-a1/jsbsim/aircraft/
+!models/levi-a1/jsbsim/aircraft/levi-a1/
+!models/levi-a1/jsbsim/aircraft/levi-a1/levi-a1.xml

@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<fdm_config name="LEVI-A1" version="2.0" release="ALPHA">
+  <fileheader>
+    <description>Airborne cruise flight dynamics model for the LEVI-A1 fixed-wing UAV.</description>
+  </fileheader>
+  <metrics>
+    <!-- Trapezoidal planform from build_airframe.py. -->
+    <wingarea unit="M2">0.2952</wingarea>
+    <wingspan unit="M">1.64</wingspan>
+    <chord unit="M">0.1904</chord>
+    <!-- Collocate with CG since the moment coefficients below are about CG. -->
+    <location name="AERORP" unit="M"><x>-0.04</x><y>0</y><z>0.005</z></location>
+  </metrics>
+  <mass_balance>
+    <ixx unit="KG*M2">0.18</ixx>
+    <iyy unit="KG*M2">0.14</iyy>
+    <izz unit="KG*M2">0.30</izz>
+    <emptywt unit="KG">2.2</emptywt>
+    <location name="CG" unit="M"><x>-0.04</x><y>0</y><z>0.005</z></location>
+  </mass_balance>
+  <ground_reactions/>
+  <external_reactions>
+    <property value="0">uav/throttle</property>
+    <!-- Idealized 25 N pusher at the MJCF thrust site. Magnitude is in lbf. -->
+    <force name="pusher" frame="BODY">
+      <location unit="M"><x>0.67</x><y>0</y><z>0</z></location>
+      <direction><x>1</x><y>0</y><z>0</z></direction>
+      <function>
+        <product>
+          <value>5.62022</value>
+          <min><value>1</value><max><value>0</value><property>uav/throttle</property></max></min>
+        </product>
+      </function>
+    </force>
+  </external_reactions>
+  <aerodynamics>
+    <!-- Estimated coefficients for small perturbations around cruise. -->
+      <function name="aero/coefficient/CL">
+        <sum>
+          <value>0.25</value>
+          <product><value>4.5</value><property>aero/alpha-rad</property></product>
+          <product><value>-0.25</value><property>fcs/elevator-cmd-norm</property></product>
+        </sum>
+      </function>
+    <axis name="LIFT">
+      <function name="aero/lift">
+        <product><property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>aero/coefficient/CL</property></product>
+      </function>
+    </axis>
+    <axis name="DRAG">
+      <function name="aero/drag">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property>
+          <sum>
+            <value>0.045</value>
+            <product><value>0.065</value><property>aero/coefficient/CL</property><property>aero/coefficient/CL</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="SIDE">
+      <function name="aero/side">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property>
+          <sum>
+            <product><value>-0.6</value><property>aero/beta-rad</property></product>
+            <product><value>0.12</value><property>fcs/rudder-cmd-norm</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="ROLL">
+      <function name="aero/roll">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/bw-ft</property>
+          <sum>
+            <product><value>-0.08</value><property>aero/beta-rad</property></product>
+            <product><value>-0.45</value><property>velocities/p-aero-rad_sec</property><property>aero/bi2vel</property></product>
+            <product><value>0.12</value><property>fcs/aileron-cmd-norm</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="PITCH">
+      <function name="aero/pitch">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/cbarw-ft</property>
+          <sum>
+            <value>0.03</value>
+            <product><value>-0.75</value><property>aero/alpha-rad</property></product>
+            <product><value>-8</value><property>velocities/q-aero-rad_sec</property><property>aero/ci2vel</property></product>
+            <product><value>0.55</value><property>fcs/elevator-cmd-norm</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+    <axis name="YAW">
+      <function name="aero/yaw">
+        <product>
+          <property>aero/qbar-psf</property><property>metrics/Sw-sqft</property><property>metrics/bw-ft</property>
+          <sum>
+            <product><value>0.09</value><property>aero/beta-rad</property></product>
+            <product><value>-0.22</value><property>velocities/r-aero-rad_sec</property><property>aero/bi2vel</property></product>
+            <product><value>0.1</value><property>fcs/rudder-cmd-norm</property></product>
+          </sum>
+        </product>
+      </function>
+    </axis>
+  </aerodynamics>
+</fdm_config>

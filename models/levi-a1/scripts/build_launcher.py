@@ -1,4 +1,4 @@
-"""Parametric Blender script to generate the pneumatic catapult launcher for the fixed-wing UAV.
+"""Parametric Blender script to generate the pneumatic catapult launcher for the LEVI-A1 UAV.
 
 Builds matching black & dark-grey launcher components:
   - launcher_rail.obj    : Main pneumatic launch tube, guide track, rear foot, front bumper (rail_frame coords)
@@ -7,7 +7,7 @@ Builds matching black & dark-grey launcher components:
   - launcher_pads.obj    : Rubber/foam wing-support pads and front bumper cushion (shuttle coords)
 
 Run headlessly with Blender 5.x:
-    blender --background --python models/fixed-wing/scripts/build_launcher.py
+    blender --background --python models/levi-a1/scripts/build_launcher.py
 """
 
 from __future__ import annotations

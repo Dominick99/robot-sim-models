@@ -1,11 +1,11 @@
-<mujoco model="fixed_wing">
+<mujoco model="levi_a1">
   <compiler angle="degree" autolimits="true" assetdir="assets"/>
 
   <!-- Air density (1.225 kg/m^3) & dynamic viscosity drive MuJoCo's ellipsoid aerodynamic model -->
   <option timestep="0.005" density="1.225" viscosity="1.8e-5" integrator="RK4"/>
 
   <default>
-    <default class="fixed_wing">
+    <default class="levi_a1">
       <geom mass="0"/>
       <default class="visual">
         <geom group="2" type="mesh" contype="0" conaffinity="0"/>
@@ -22,9 +22,10 @@
   </default>
 
   <asset>
-    <material name="matte_black" rgba="0.042 0.045 0.050 1" specular="0.18" shininess="0.18"/>
-    <material name="dark_grey" rgba="0.145 0.155 0.170 1" specular="0.30" shininess="0.32"/>
+    <material name="airframe_grey" rgba="0.46 0.48 0.51 1" specular="0.22" shininess="0.24"/>
+    <material name="dark_grey" rgba="0.145 0.155 0.170 1" specular="0.28" shininess="0.30"/>
     <material name="gunmetal" rgba="0.22 0.235 0.26 1" specular="0.55" shininess="0.60"/>
+    <material name="wooden_prop" rgba="0.62 0.43 0.25 1" specular="0.35" shininess="0.45"/>
 
     <mesh name="fuselage" file="fuselage.obj"/>
     <mesh name="nose_cap" file="nose_cap.obj"/>
@@ -38,7 +39,7 @@
 
   <worldbody>
     <!-- +X: nose (forward), +Y: left wing, +Z: up -->
-    <body name="airframe" pos="0 0 0.20" childclass="fixed_wing">
+    <body name="airframe" pos="0 0 0.20" childclass="levi_a1">
       <freejoint name="root"/>
       <inertial pos="0.04 0 0.005" mass="2.2" diaginertia="0.18 0.14 0.30"/>
 
@@ -46,14 +47,14 @@
       <camera name="chase" pos="-1.8 -1.2 0.55" xyaxes="0.55 -0.83 0 0.22 0.15 0.96" mode="trackcom"/>
 
       <!-- Visual meshes (group 2, non-colliding) -->
-      <geom name="fuselage_vis" class="visual" mesh="fuselage" material="matte_black"/>
+      <geom name="fuselage_vis" class="visual" mesh="fuselage" material="airframe_grey"/>
       <geom name="nose_cap_vis" class="visual" mesh="nose_cap" material="dark_grey"/>
-      <geom name="main_wing_vis" class="visual" mesh="main_wing" material="matte_black"/>
-      <geom name="horizontal_tail_vis" class="visual" mesh="horizontal_tail" material="matte_black"/>
-      <geom name="vertical_tail_vis" class="visual" mesh="vertical_tail" material="matte_black"/>
+      <geom name="main_wing_vis" class="visual" mesh="main_wing" material="airframe_grey"/>
+      <geom name="horizontal_tail_vis" class="visual" mesh="horizontal_tail" material="airframe_grey"/>
+      <geom name="vertical_tail_vis" class="visual" mesh="vertical_tail" material="airframe_grey"/>
       <geom name="control_accents_vis" class="visual" mesh="control_accents" material="dark_grey"/>
       <geom name="motor_hub_vis" class="visual" mesh="motor_hub" material="gunmetal"/>
-      <geom name="propeller_vis" class="visual" mesh="propeller" material="dark_grey"/>
+      <geom name="propeller_vis" class="visual" mesh="propeller" material="wooden_prop"/>
 
       <!-- Collision & aerodynamic primitives (group 3, hidden by default) -->
       <geom name="fuselage_col" class="collision" type="ellipsoid"
@@ -82,10 +83,10 @@
 
   <actuator>
     <!-- Rear pusher thrust (+X) and aerodynamic control moments (roll, pitch, yaw) -->
-    <motor class="fixed_wing" name="thrust" site="thrust" gear="1 0 0 0 0 0" ctrlrange="0 25"/>
-    <motor class="fixed_wing" name="roll" site="cg" gear="0 0 0 1 0 0" ctrlrange="-3 3"/>
-    <motor class="fixed_wing" name="pitch" site="cg" gear="0 0 0 0 1 0" ctrlrange="-3 3"/>
-    <motor class="fixed_wing" name="yaw" site="cg" gear="0 0 0 0 0 1" ctrlrange="-2 2"/>
+    <motor class="levi_a1" name="thrust" site="thrust" gear="1 0 0 0 0 0" ctrlrange="0 25"/>
+    <motor class="levi_a1" name="roll" site="cg" gear="0 0 0 1 0 0" ctrlrange="-3 3"/>
+    <motor class="levi_a1" name="pitch" site="cg" gear="0 0 0 0 1 0" ctrlrange="-3 3"/>
+    <motor class="levi_a1" name="yaw" site="cg" gear="0 0 0 0 0 1" ctrlrange="-2 2"/>
   </actuator>
 
   <sensor>

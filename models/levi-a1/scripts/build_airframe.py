@@ -1,4 +1,4 @@
-"""Parametric Blender script to generate the fixed-wing UAV airframe and MuJoCo meshes.
+"""Parametric Blender script to generate the LEVI-A1 fixed-wing UAV airframe and MuJoCo meshes.
 
 Coordinate convention (matches MuJoCo directly):
     +X : Nose (forward)
@@ -6,7 +6,7 @@ Coordinate convention (matches MuJoCo directly):
     +Z : Up
 
 Run headlessly with Blender 5.x:
-    blender --background --python models/fixed-wing/scripts/build_airframe.py
+    blender --background --python models/levi-a1/scripts/build_airframe.py
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from mathutils import Vector, Matrix
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.dirname(SCRIPT_DIR)
 ASSETS_DIR = os.path.join(MODEL_DIR, "assets")
-BLEND_PATH = os.path.join(MODEL_DIR, "fixed_wing.blend")
+BLEND_PATH = os.path.join(MODEL_DIR, "levi_a1.blend")
 
 # Optional render output dir passed via `-- --render-dir <path>`
 RENDER_DIR = None
@@ -652,10 +652,11 @@ def main() -> None:
     clear_scene()
     os.makedirs(ASSETS_DIR, exist_ok=True)
 
-    # Black & dark grey material palette (linear RGB for Blender Principled BSDF)
-    mat_matte_black = make_material("MatteBlack", (0.008, 0.009, 0.011, 1.0), roughness=0.58, metallic=0.05)
-    mat_dark_grey = make_material("DarkGrey", (0.032, 0.035, 0.040, 1.0), roughness=0.44, metallic=0.15)
+    # Grey airframe, dark grey nose cone/trim, gunmetal motor, and warm wood-brown RC propeller
+    mat_airframe_grey = make_material("AirframeGrey", (0.18, 0.20, 0.23, 1.0), roughness=0.52, metallic=0.05)
+    mat_dark_grey = make_material("DarkGrey", (0.032, 0.035, 0.042, 1.0), roughness=0.44, metallic=0.12)
     mat_gunmetal = make_material("Gunmetal", (0.065, 0.070, 0.078, 1.0), roughness=0.30, metallic=0.70)
+    mat_wooden_prop = make_material("WoodenProp", (0.35, 0.16, 0.05, 1.0), roughness=0.30, metallic=0.0)
 
     fuselage, nose_cap, dorsal_hatch = build_fuselage_and_nose()
     main_wing = build_main_wing()
@@ -673,11 +674,11 @@ def main() -> None:
 
     # Assign materials
     for obj in (fuselage, main_wing, htail, vtail):
-        assign_material(obj, mat_matte_black)
+        assign_material(obj, mat_airframe_grey)
     for obj in (nose_cap, control_accents):
         assign_material(obj, mat_dark_grey)
     assign_material(motor_hub, mat_gunmetal)
-    assign_material(propeller, mat_dark_grey)
+    assign_material(propeller, mat_wooden_prop)
 
     # Export separate OBJ meshes for MuJoCo
     export_list = [

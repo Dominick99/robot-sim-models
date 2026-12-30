@@ -1,5 +1,5 @@
-<mujoco model="fixed_wing scene">
-  <include file="fixed_wing.xml"/>
+<mujoco model="LEVI-A1 scene">
+  <include file="levi_a1.xml"/>
 
   <statistic center="0 0 0.25" extent="2.2"/>
 
