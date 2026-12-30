@@ -16,6 +16,7 @@ import os
 import sys
 import bpy
 import bmesh
+import numpy as np
 from mathutils import Vector, Matrix
 
 
@@ -102,6 +103,70 @@ def make_material(name: str, rgba: tuple[float, float, float, float],
         bsdf.inputs["Base Color"].default_value = rgba
         bsdf.inputs["Roughness"].default_value = roughness
         bsdf.inputs["Metallic"].default_value = metallic
+    return mat
+
+
+def generate_wood_texture(filepath: str, size: int = 512) -> bpy.types.Image:
+    """Generate a light-brown varnished beech/birch wood grain texture for the RC propeller."""
+    u = np.linspace(0.0, 1.0, size, endpoint=False)
+    v = np.linspace(0.0, 1.0, size, endpoint=False)
+    uu, vv = np.meshgrid(u, v)
+
+    # Organic wavy wood-ring pattern running lengthwise along V (blade span)
+    warp = (
+        0.045 * np.sin(2.0 * np.pi * vv * 2.0 + 0.6)
+        + 0.020 * np.sin(2.0 * np.pi * vv * 5.0 + 2.0 * np.pi * uu * 1.0)
+        + 0.008 * np.cos(2.0 * np.pi * vv * 9.0 - 2.0 * np.pi * uu * 2.0)
+    )
+    rings_raw = np.sin(2.0 * np.pi * (uu * 9.0 + warp * 8.0))
+    # Sharpen ring transitions slightly for authentic beech/birch wood grain
+    rings = 0.5 + 0.5 * np.sign(rings_raw) * (np.abs(rings_raw) ** 0.72)
+
+    # Fine longitudinal grain fibers along V
+    rng = np.random.default_rng(42)
+    fiber_cols = rng.normal(0.0, 1.0, size=(1, size))
+    # Smooth slightly across U and modulate weakly along V
+    kernel = np.array([0.2, 0.6, 0.2])
+    fiber_cols = np.convolve(fiber_cols[0], kernel, mode="same")[None, :]
+    fibers = np.clip(0.5 + 0.16 * fiber_cols + 0.06 * np.sin(2.0 * np.pi * vv * 14.0), 0.0, 1.0)
+
+    # Subtle laminated tone variation typical of carved wooden RC props
+    laminate = 0.5 + 0.5 * np.sin(2.0 * np.pi * (uu * 2.0 + 0.15))
+
+    grain = np.clip(0.62 * rings + 0.28 * fibers + 0.10 * laminate, 0.0, 1.0)
+
+    # Warm light-brown / honey-tan palette (sRGB)
+    light_wood = np.array([0.78, 0.59, 0.37], dtype=np.float32)
+    dark_wood = np.array([0.46, 0.29, 0.15], dtype=np.float32)
+    rgb = dark_wood[None, None, :] * (1.0 - grain[:, :, None]) + light_wood[None, None, :] * grain[:, :, None]
+
+    rgba = np.ones((size, size, 4), dtype=np.float32)
+    rgba[:, :, :3] = np.clip(rgb, 0.0, 1.0)
+
+    img = bpy.data.images.new("wood_prop_tex", width=size, height=size, alpha=False)
+    img.colorspace_settings.name = "sRGB"
+    img.pixels.foreach_set(rgba.ravel())
+    img.filepath_raw = filepath
+    img.file_format = "PNG"
+    img.save()
+    return img
+
+
+def make_wood_material(name: str, image: bpy.types.Image) -> bpy.types.Material:
+    """Create a varnished wooden RC propeller material driven by the generated wood texture."""
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    tex_node = nt.nodes.new("ShaderNodeTexImage")
+    tex_node.image = image
+    if bsdf is not None:
+        nt.links.new(tex_node.outputs["Color"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = 0.28
+        bsdf.inputs["Metallic"].default_value = 0.0
+        if "Coat Weight" in bsdf.inputs:
+            bsdf.inputs["Coat Weight"].default_value = 0.35
+            bsdf.inputs["Coat Roughness"].default_value = 0.18
     return mat
 
 
@@ -573,14 +638,36 @@ def build_motor_and_prop() -> tuple[bpy.types.Object, bpy.types.Object]:
         b.select_set(True)
     bpy.context.view_layer.objects.active = blade_objs[0]
     bpy.ops.object.join()
-    blade_objs[0].name = "propeller"
-    return motor, blade_objs[0]
+    prop_obj = blade_objs[0]
+    prop_obj.name = "propeller"
+
+    # Assign blade-aligned UVs so wood grain runs lengthwise along the propeller blades
+    bm = bmesh.new()
+    bm.from_mesh(prop_obj.data)
+    uv_layer = bm.loops.layers.uv.verify()
+    blade_angle = math.radians(28.0)
+    ca = math.cos(blade_angle)
+    sa = math.sin(blade_angle)
+    for face in bm.faces:
+        for loop in face.loops:
+            co = loop.vert.co
+            # Project into blade-span (along_blade) and chordwise (across_blade) axes
+            along_blade = -co.y * sa + co.z * ca
+            across_blade = co.y * ca + co.z * sa
+            u = 0.5 + (across_blade / 0.05) + (co.x - PROP_X) * 6.0
+            v = 0.5 + along_blade / (2.0 * PROP_RADIUS)
+            loop[uv_layer].uv = (u, v)
+    bm.to_mesh(prop_obj.data)
+    bm.free()
+    prop_obj.data.update()
+
+    return motor, prop_obj
 
 
 # ---------------------------------------------------------------------------
 # Export & Preview Rendering
 # ---------------------------------------------------------------------------
-def export_obj(obj: bpy.types.Object, filepath: str) -> None:
+def export_obj(obj: bpy.types.Object, filepath: str, export_uv: bool = False) -> None:
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
@@ -589,7 +676,7 @@ def export_obj(obj: bpy.types.Object, filepath: str) -> None:
         export_selected_objects=True,
         export_materials=False,
         export_normals=True,
-        export_uv=False,
+        export_uv=export_uv,
         forward_axis="Y",
         up_axis="Z",
     )
@@ -652,10 +739,14 @@ def main() -> None:
     clear_scene()
     os.makedirs(ASSETS_DIR, exist_ok=True)
 
-    # Black & dark grey material palette (linear RGB for Blender Principled BSDF)
-    mat_matte_black = make_material("MatteBlack", (0.008, 0.009, 0.011, 1.0), roughness=0.58, metallic=0.05)
-    mat_dark_grey = make_material("DarkGrey", (0.032, 0.035, 0.040, 1.0), roughness=0.44, metallic=0.15)
+    # Grey airframe, dark grey nose cone/trim, gunmetal motor, and wooden RC propeller
+    wood_tex_path = os.path.join(ASSETS_DIR, "wood_prop.png")
+    wood_img = generate_wood_texture(wood_tex_path)
+
+    mat_airframe_grey = make_material("AirframeGrey", (0.18, 0.20, 0.23, 1.0), roughness=0.52, metallic=0.05)
+    mat_dark_grey = make_material("DarkGrey", (0.032, 0.035, 0.042, 1.0), roughness=0.44, metallic=0.12)
     mat_gunmetal = make_material("Gunmetal", (0.065, 0.070, 0.078, 1.0), roughness=0.30, metallic=0.70)
+    mat_wooden_prop = make_wood_material("WoodenProp", wood_img)
 
     fuselage, nose_cap, dorsal_hatch = build_fuselage_and_nose()
     main_wing = build_main_wing()
@@ -673,11 +764,11 @@ def main() -> None:
 
     # Assign materials
     for obj in (fuselage, main_wing, htail, vtail):
-        assign_material(obj, mat_matte_black)
+        assign_material(obj, mat_airframe_grey)
     for obj in (nose_cap, control_accents):
         assign_material(obj, mat_dark_grey)
     assign_material(motor_hub, mat_gunmetal)
-    assign_material(propeller, mat_dark_grey)
+    assign_material(propeller, mat_wooden_prop)
 
     # Export separate OBJ meshes for MuJoCo
     export_list = [
@@ -692,7 +783,7 @@ def main() -> None:
     ]
     for obj in export_list:
         out_path = os.path.join(ASSETS_DIR, f"{obj.name}.obj")
-        export_obj(obj, out_path)
+        export_obj(obj, out_path, export_uv=(obj.name == "propeller"))
         bbox = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
         xs = [p.x for p in bbox]
         ys = [p.y for p in bbox]

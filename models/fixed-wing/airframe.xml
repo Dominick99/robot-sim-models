@@ -8,9 +8,11 @@
   </visual>
 
   <asset>
-    <material name="matte_black" rgba="0.042 0.045 0.050 1" specular="0.18" shininess="0.18"/>
-    <material name="dark_grey" rgba="0.145 0.155 0.170 1" specular="0.30" shininess="0.32"/>
+    <texture type="2d" name="wood_prop_tex" file="wood_prop.png"/>
+    <material name="airframe_grey" rgba="0.46 0.48 0.51 1" specular="0.22" shininess="0.24"/>
+    <material name="dark_grey" rgba="0.145 0.155 0.170 1" specular="0.28" shininess="0.30"/>
     <material name="gunmetal" rgba="0.22 0.235 0.26 1" specular="0.55" shininess="0.60"/>
+    <material name="wooden_prop" texture="wood_prop_tex" rgba="1 1 1 1" specular="0.35" shininess="0.45"/>
 
     <mesh name="fuselage" file="fuselage.obj"/>
     <mesh name="nose_cap" file="nose_cap.obj"/>
@@ -29,14 +31,14 @@
 
     <!-- +X: nose (forward), +Y: left wing, +Z: up. Fixed for visual inspection. -->
     <body name="airframe" pos="0 0 0.38">
-      <geom name="fuselage" type="mesh" mesh="fuselage" material="matte_black"/>
+      <geom name="fuselage" type="mesh" mesh="fuselage" material="airframe_grey"/>
       <geom name="nose_cap" type="mesh" mesh="nose_cap" material="dark_grey"/>
-      <geom name="main_wing" type="mesh" mesh="main_wing" material="matte_black"/>
-      <geom name="horizontal_tail" type="mesh" mesh="horizontal_tail" material="matte_black"/>
-      <geom name="vertical_tail" type="mesh" mesh="vertical_tail" material="matte_black"/>
+      <geom name="main_wing" type="mesh" mesh="main_wing" material="airframe_grey"/>
+      <geom name="horizontal_tail" type="mesh" mesh="horizontal_tail" material="airframe_grey"/>
+      <geom name="vertical_tail" type="mesh" mesh="vertical_tail" material="airframe_grey"/>
       <geom name="control_accents" type="mesh" mesh="control_accents" material="dark_grey"/>
       <geom name="motor_hub" type="mesh" mesh="motor_hub" material="gunmetal"/>
-      <geom name="propeller" type="mesh" mesh="propeller" material="dark_grey"/>
+      <geom name="propeller" type="mesh" mesh="propeller" material="wooden_prop"/>
     </body>
   </worldbody>
 </mujoco>
