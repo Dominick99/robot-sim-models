@@ -1,4 +1,4 @@
-<mujoco model="Fixed-wing airframe">
+<mujoco model="LEVI-A1 airframe">
   <compiler angle="degree" assetdir="assets"/>
 
   <statistic center="0 0 0.38" extent="2.0"/>

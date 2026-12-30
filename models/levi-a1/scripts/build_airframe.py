@@ -1,4 +1,4 @@
-"""Parametric Blender script to generate the fixed-wing UAV airframe and MuJoCo meshes.
+"""Parametric Blender script to generate the LEVI-A1 fixed-wing UAV airframe and MuJoCo meshes.
 
 Coordinate convention (matches MuJoCo directly):
     +X : Nose (forward)
@@ -6,7 +6,7 @@ Coordinate convention (matches MuJoCo directly):
     +Z : Up
 
 Run headlessly with Blender 5.x:
-    blender --background --python models/fixed-wing/scripts/build_airframe.py
+    blender --background --python models/levi-a1/scripts/build_airframe.py
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from mathutils import Vector, Matrix
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.dirname(SCRIPT_DIR)
 ASSETS_DIR = os.path.join(MODEL_DIR, "assets")
-BLEND_PATH = os.path.join(MODEL_DIR, "fixed_wing.blend")
+BLEND_PATH = os.path.join(MODEL_DIR, "levi_a1.blend")
 
 # Optional render output dir passed via `-- --render-dir <path>`
 RENDER_DIR = None

@@ -1,5 +1,12 @@
 services:
   viewer:
-    build: .
+    build:
+      context: .
+      target: viewer
     ports:
       - "127.0.0.1:8080:8080"
+  jsbsim:
+    profiles: ["flight"]
+    build:
+      context: .
+      target: jsbsim

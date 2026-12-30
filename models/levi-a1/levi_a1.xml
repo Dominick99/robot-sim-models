@@ -1,11 +1,11 @@
-<mujoco model="fixed_wing">
+<mujoco model="levi_a1">
   <compiler angle="degree" autolimits="true" assetdir="assets"/>
 
   <!-- Air density (1.225 kg/m^3) & dynamic viscosity drive MuJoCo's ellipsoid aerodynamic model -->
   <option timestep="0.005" density="1.225" viscosity="1.8e-5" integrator="RK4"/>
 
   <default>
-    <default class="fixed_wing">
+    <default class="levi_a1">
       <geom mass="0"/>
       <default class="visual">
         <geom group="2" type="mesh" contype="0" conaffinity="0"/>
@@ -40,7 +40,7 @@
 
   <worldbody>
     <!-- +X: nose (forward), +Y: left wing, +Z: up -->
-    <body name="airframe" pos="0 0 0.20" childclass="fixed_wing">
+    <body name="airframe" pos="0 0 0.20" childclass="levi_a1">
       <freejoint name="root"/>
       <inertial pos="0.04 0 0.005" mass="2.2" diaginertia="0.18 0.14 0.30"/>
 
@@ -84,10 +84,10 @@
 
   <actuator>
     <!-- Rear pusher thrust (+X) and aerodynamic control moments (roll, pitch, yaw) -->
-    <motor class="fixed_wing" name="thrust" site="thrust" gear="1 0 0 0 0 0" ctrlrange="0 25"/>
-    <motor class="fixed_wing" name="roll" site="cg" gear="0 0 0 1 0 0" ctrlrange="-3 3"/>
-    <motor class="fixed_wing" name="pitch" site="cg" gear="0 0 0 0 1 0" ctrlrange="-3 3"/>
-    <motor class="fixed_wing" name="yaw" site="cg" gear="0 0 0 0 0 1" ctrlrange="-2 2"/>
+    <motor class="levi_a1" name="thrust" site="thrust" gear="1 0 0 0 0 0" ctrlrange="0 25"/>
+    <motor class="levi_a1" name="roll" site="cg" gear="0 0 0 1 0 0" ctrlrange="-3 3"/>
+    <motor class="levi_a1" name="pitch" site="cg" gear="0 0 0 0 1 0" ctrlrange="-3 3"/>
+    <motor class="levi_a1" name="yaw" site="cg" gear="0 0 0 0 0 1" ctrlrange="-2 2"/>
   </actuator>
 
   <sensor>
