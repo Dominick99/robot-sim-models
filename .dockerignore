@@ -7,7 +7,6 @@
 !models/levi-a1/*.xml
 !models/levi-a1/assets/
 !models/levi-a1/assets/*.obj
-!models/levi-a1/assets/*.png
 !models/levi-a1/jsbsim/
 !models/levi-a1/jsbsim/fly.py
 !models/levi-a1/jsbsim/aircraft/

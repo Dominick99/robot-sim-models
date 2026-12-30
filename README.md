@@ -10,7 +10,7 @@ Self-contained fixed-wing UAV model ready to import into both **MuJoCo** and **J
 - `launch_scene.xml` — Pneumatic catapult launch scene with a 16° rail, carbon bipod, sliding shuttle with wing-support arms, `catapult` pneumatic actuator, and `ready_on_rail` / `fire_catapult` keyframes.
 - `airframe.xml` — Fixed-in-place airframe preview for inspecting the geometry from any angle.
 - `jsbsim/` — Drop-in JSBSim root containing `aircraft/levi-a1/levi-a1.xml` and `fly.py`.
-- `assets/` — Visual `.obj` meshes and textures exported from `levi_a1.blend` and `launcher.blend`.
+- `assets/` — Visual `.obj` meshes exported from `levi_a1.blend` and `launcher.blend`.
 - `scripts/build_airframe.py` & `scripts/build_launcher.py` — Parametric Blender 5.x scripts to regenerate the `.blend` files and all `.obj` meshes.
 
 ## JSBSim cruise demo

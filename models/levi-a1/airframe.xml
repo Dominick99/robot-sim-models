@@ -8,11 +8,10 @@
   </visual>
 
   <asset>
-    <texture type="2d" name="wood_prop_tex" file="wood_prop.png"/>
     <material name="airframe_grey" rgba="0.46 0.48 0.51 1" specular="0.22" shininess="0.24"/>
     <material name="dark_grey" rgba="0.145 0.155 0.170 1" specular="0.28" shininess="0.30"/>
     <material name="gunmetal" rgba="0.22 0.235 0.26 1" specular="0.55" shininess="0.60"/>
-    <material name="wooden_prop" texture="wood_prop_tex" rgba="1 1 1 1" specular="0.35" shininess="0.45"/>
+    <material name="wooden_prop" rgba="0.62 0.43 0.25 1" specular="0.35" shininess="0.45"/>
 
     <mesh name="fuselage" file="fuselage.obj"/>
     <mesh name="nose_cap" file="nose_cap.obj"/>
